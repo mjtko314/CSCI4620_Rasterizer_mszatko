@@ -56,42 +56,176 @@ int main()
 
     unsigned int shaderProgramTriangle = compileShaderProgram(vertexShaderSource, fragmentShaderTealSource);
     
+    string file = "objs/Train.obj";
+    vector<string> lines = readLines(file);
+
+    vector<float> objectVerticies = {};
+
+    vector<vector<float>> vectors = {};
+    vector<vector<float>> uv = {};
+    vector<vector<float>> normals = {};
+    vector<vector<string>> faces = {};
+
+    int index = 0;
+    vector<vector<string>> splitLines;
+
+    // split each line
+    for (const string &line : lines)
+    {
+        index = 0;
+        vector<string> splitLine = splitStrings(line, ' ');
+        splitLines.push_back(splitLine);
+    }
+
+    // sort obj file
+    for (vector<string> &line : splitLines)
+    {
+        vector<float> temp = {};
+        if (line.front() == "v")
+        {
+            for (string x : line)
+            {
+                if (x != "v")
+                    temp.push_back(stof(x));
+            }
+            vectors.push_back(temp);
+        }
+        else if (line.front() == "vt")
+        {
+            for (string x : line)
+            {
+                if (x != "vt")
+                    temp.push_back(stof(x));
+            }
+            uv.push_back(temp);
+        }
+        else if (line.front() == "vn")
+        {
+            for (string x : line)
+            {
+                if (x != "vn")
+                    temp.push_back(stof(x));
+            }
+            normals.push_back(temp);
+        }
+        else if (line.front() == "f")
+            faces.push_back(line);
+        else
+            continue;
+    }
+   
+    // setup faces
+    for (const vector<string> line : faces)
+    {
+        vector<vector<string>> processedFaces = {};
+        for (int i = 1; i < line.size(); i++)
+        {
+            processedFaces.push_back(split(line[i].c_str(), '/'));
+        }
+
+        //Create Triangles
+
+        for (int i = 1; i < (int)processedFaces.size() - 1; i++)
+        {        
+            vector<float> point1 = {vectors[stoi(processedFaces[0][0]) - 1][0],
+                            vectors[stoi(processedFaces[0][0]) - 1][1],
+                            vectors[stoi(processedFaces[0][0]) - 1][2],
+
+                            uv[stoi(processedFaces[0][1]) - 1][0],
+                            uv[stoi(processedFaces[0][1]) - 1][1],
+
+                            normals[stoi(processedFaces[0][2]) - 1][0],
+                            normals[stoi(processedFaces[0][2]) - 1][1],
+                            normals[stoi(processedFaces[0][2]) - 1][2]};
+
+            vector<float> point2 = {vectors[stoi(processedFaces[i][0]) - 1][0],
+                            vectors[stoi(processedFaces[i][0]) - 1][1],
+                            vectors[stoi(processedFaces[i][0]) - 1][2],
+                            
+                            uv[stoi(processedFaces[i][1]) - 1][0],
+                            uv[stoi(processedFaces[i][1]) - 1][1],
+
+                            normals[stoi(processedFaces[i][2]) - 1][0],
+                            normals[stoi(processedFaces[i][2]) - 1][1],
+                            normals[stoi(processedFaces[i][2]) - 1][2]};
+
+            vector<float> point3 = {vectors[stoi(processedFaces[i + 1][0]) - 1][0],
+                            vectors[stoi(processedFaces[i + 1][0]) - 1][1],
+                            vectors[stoi(processedFaces[i + 1][0]) - 1][2],
+                            
+                            uv[stoi(processedFaces[i + 1][1]) - 1][0],
+                            uv[stoi(processedFaces[i + 1][1]) - 1][1],
+
+                            normals[stoi(processedFaces[i + 1][2]) - 1][0],
+                            normals[stoi(processedFaces[i + 1][2]) - 1][1],
+                            normals[stoi(processedFaces[i + 1][2]) - 1][2]
+                            };
+            for (int j = 0; j < point1.size(); j++){
+                objectVerticies.push_back(point1[j]);
+            }
+            for (int j = 0; j < point2.size(); j++){
+                objectVerticies.push_back(point2[j]);
+            }
+            for (int j = 0; j < point3.size(); j++){
+                objectVerticies.push_back(point3[j]);
+            }
+        
+        }
+    }
+
+        // Train Object
+        unsigned int VAO_Train, VBO_Train;
+        glGenVertexArrays(1, &VAO_Train);
+        glGenBuffers(1, &VBO_Train);
+        glBindBuffer(GL_ARRAY_BUFFER, VBO_Train);
+        glBufferData(GL_ARRAY_BUFFER, objectVerticies.size() * sizeof(float), objectVerticies.data(), GL_STATIC_DRAW);
+        glBindVertexArray(VAO_Train);
+        // positions
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
+        glEnableVertexAttribArray(0);
+        // uvs
+        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(3 * sizeof(float)));
+        glEnableVertexAttribArray(1);
+        // normals
+        glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(5 * sizeof(float)));
+        glEnableVertexAttribArray(2);
+
     unsigned int crateTextureID = load_texture("./images/crate.png");
     unsigned int plantTextureID = load_texture("./images/potted_plant_64x64_claude.png");
     
-    //First Object
-    unsigned int VAO_Triangle, VBO_Triangle;
-    glGenVertexArrays(1, &VAO_Triangle);
-    glGenBuffers(1, &VBO_Triangle);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(triangleVertices), triangleVertices, GL_STATIC_DRAW);
-    glBindVertexArray(VAO_Triangle);
-    //positions
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
-    glEnableVertexAttribArray(0);
-    //uvs
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(3*sizeof(float)));
-    glEnableVertexAttribArray(1);
-    //normals
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(5*sizeof(float)));
-    glEnableVertexAttribArray(2);
+    // //First Object
+    // unsigned int VAO_Triangle, VBO_Triangle;
+    // glGenVertexArrays(1, &VAO_Triangle);
+    // glGenBuffers(1, &VBO_Triangle);
+    // glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle);
+    // glBufferData(GL_ARRAY_BUFFER, sizeof(triangleVertices), triangleVertices, GL_STATIC_DRAW);
+    // glBindVertexArray(VAO_Triangle);
+    // //positions
+    // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
+    // glEnableVertexAttribArray(0);
+    // //uvs
+    // glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(3*sizeof(float)));
+    // glEnableVertexAttribArray(1);
+    // //normals
+    // glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(5*sizeof(float)));
+    // glEnableVertexAttribArray(2);
 
-    //Second object
-    unsigned int VAO_Triangle_room, VBO_Triangle_room;
-    glGenVertexArrays(1, &VAO_Triangle_room);
-    glGenBuffers(1, &VBO_Triangle_room);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_room);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(roomVerticies), roomVerticies, GL_STATIC_DRAW);
-    glBindVertexArray(VAO_Triangle_room);
-    //positions
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
-    glEnableVertexAttribArray(0);
-    //uvs
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(3*sizeof(float)));
-    glEnableVertexAttribArray(1);
-    //normals
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(5*sizeof(float)));
-    glEnableVertexAttribArray(2);
+    // //Second object
+    // unsigned int VAO_Triangle_room, VBO_Triangle_room;
+    // glGenVertexArrays(1, &VAO_Triangle_room);
+    // glGenBuffers(1, &VBO_Triangle_room);
+    // glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_room);
+    // glBufferData(GL_ARRAY_BUFFER, sizeof(roomVerticies), roomVerticies, GL_STATIC_DRAW);
+    // glBindVertexArray(VAO_Triangle_room);
+    // //positions
+    // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
+    // glEnableVertexAttribArray(0);
+    // //uvs
+    // glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(3*sizeof(float)));
+    // glEnableVertexAttribArray(1);
+    // //normals
+    // glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(5*sizeof(float)));
+    // glEnableVertexAttribArray(2);
 
 
 
@@ -226,58 +360,69 @@ int main()
         glClearColor(0.f, 0.f, 0.f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        //First Objkect
-        glUseProgram(shaderProgramTriangle);
+        // Train Objkect
+            glUseProgram(shaderProgramTriangle);
 
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, plantTextureID);
+            glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld);
+            glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
+            glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
+            glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
 
-        float billboard_x = modelToWorld[3];
-        float billboard_z = modelToWorld[11];
+            glBindVertexArray(VAO_Train);
+            glDrawArrays(GL_TRIANGLES, 0, objectVerticies.size() / 8);
 
-        float offset_x = billboard_x - camera_x;
-        float offset_z = billboard_z - camera_z;
+        // //First Objkect
+        // glUseProgram(shaderProgramTriangle);
 
-        float angle = atan2(offset_z, offset_x);
-        angle += 3.141/2;
+        // glActiveTexture(GL_TEXTURE0);
+        // glBindTexture(GL_TEXTURE_2D, plantTextureID);
 
-        modelToWorld[0] = cos(angle);
-        modelToWorld[2] = -sin(angle);
-        modelToWorld[8] = sin(angle);
-        modelToWorld[10] = cos(angle);
+        // float billboard_x = modelToWorld[3];
+        // float billboard_z = modelToWorld[11];
 
-        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld);
-        glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
-        glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
-        glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
+        // float offset_x = billboard_x - camera_x;
+        // float offset_z = billboard_z - camera_z;
 
-        glBindVertexArray(VAO_Triangle);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        // float angle = atan2(offset_z, offset_x);
+        // angle += 3.141/2;
+
+        // modelToWorld[0] = cos(angle);
+        // modelToWorld[2] = -sin(angle);
+        // modelToWorld[8] = sin(angle);
+        // modelToWorld[10] = cos(angle);
+
+        // glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld);
+        // glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
+        // glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
+        // glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
+
+        // glBindVertexArray(VAO_Triangle);
+        // glDrawArrays(GL_TRIANGLES, 0, 6);
 
 
         
 
-        //Second Object
-        glUseProgram(shaderProgramTriangle);
+        // //Second Object
+        // glUseProgram(shaderProgramTriangle);
 
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, crateTextureID);
+        // glActiveTexture(GL_TEXTURE0);
+        // glBindTexture(GL_TEXTURE_2D, crateTextureID);
 
-        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld_room);
-        glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
-        glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
-        glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
+        // glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld_room);
+        // glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
+        // glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
+        // glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
 
-        glBindVertexArray(VAO_Triangle_room);
-        glDrawArrays(GL_TRIANGLES, 0, 24);
+        // glBindVertexArray(VAO_Triangle_room);
+        // glDrawArrays(GL_TRIANGLES, 0, 24);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
-    glDeleteVertexArrays(1, &VAO_Triangle);
-    glDeleteBuffers(1, &VBO_Triangle);
-    glDeleteProgram(shaderProgramTriangle);
+    // glDeleteVertexArrays(1, &VAO_Triangle);
+    // glDeleteBuffers(1, &VBO_Triangle);
+    // glDeleteProgram(shaderProgramTriangle);
 
     glfwTerminate();
     return 0;
