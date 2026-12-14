@@ -25,6 +25,8 @@ const char *backgroundFragmentShaderSource = load_file("backgroundFragment.glsl"
 
 const char *foregroundFragmentShaderSource = load_file("foregroundFragment.glsl");
 
+const char *trainFragmentShaderSource = load_file("trainFragment.glsl");
+
 void framebuffer_size_callback(GLFWwindow *window, int width, int height)
 {
     glViewport(0, 0, width, height);
@@ -64,6 +66,8 @@ int main()
     
     unsigned int backgroundShaderProgramTriangle = compileShaderProgram(passthroughVertexShaderSource, backgroundFragmentShaderSource);
     unsigned int foregroundShaderProgramTriangle = compileShaderProgram(passthroughVertexShaderSource, foregroundFragmentShaderSource);
+
+    unsigned int trainShaderProgram = compileShaderProgram(vertexShaderSource, trainFragmentShaderSource);
 
     string file = "objs/Train.obj";
     vector<string> lines = readLines(file);
@@ -254,6 +258,11 @@ int main()
     int projectionPointer = glGetUniformLocation(shaderProgramTriangle, "projection");
     int toClippingSpacePointer = glGetUniformLocation(shaderProgramTriangle, "toClippingSpace");
 
+    int trainModelToWorldPointer = glGetUniformLocation(trainShaderProgram, "modelToWorld");
+    int trainWorldToCameraPointer = glGetUniformLocation(trainShaderProgram, "worldToCamera");
+    int trainProjectionPointer = glGetUniformLocation(trainShaderProgram, "projection");
+    int trainToClippingSpacePointer = glGetUniformLocation(trainShaderProgram, "toClippingSpace");
+
     float nearPlane = .1f;
     float farPlane = 100.0f;
 
@@ -399,21 +408,21 @@ int main()
         glClear(GL_DEPTH_BUFFER_BIT);
 
         // Train Objkect
-        glUseProgram(shaderProgramTriangle);
+        glUseProgram(trainShaderProgram);
 
-        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld);
-        glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
-        glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
-        glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
+        glUniformMatrix4fv(trainModelToWorldPointer, 1, GL_TRUE, modelToWorld);
+        glUniformMatrix4fv(trainWorldToCameraPointer, 1, GL_TRUE, worldToCamera);
+        glUniformMatrix4fv(trainProjectionPointer, 1, GL_TRUE, projection);
+        glUniformMatrix4fv(trainToClippingSpacePointer, 1, GL_TRUE, toClippingspace);
 
         glBindVertexArray(VAO_Train);
         glDrawArrays(GL_TRIANGLES, 0, objectVerticies.size() / 8);
 
         // //First Objkect
-        glUseProgram(shaderProgramTriangle);
+        // glUseProgram(shaderProgramTriangle);
 
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, plantTextureID);
+        // glActiveTexture(GL_TEXTURE0);
+        // glBindTexture(GL_TEXTURE_2D, plantTextureID);
 
         // float billboard_x = modelToWorld[3];
         // float billboard_z = modelToWorld[11];
@@ -454,7 +463,7 @@ int main()
         // glBindVertexArray(VAO_Triangle_room);
         // glDrawArrays(GL_TRIANGLES, 0, 24);
 
-        // //Draw Foreground
+        //Draw Foreground
         // glClear(GL_DEPTH_BUFFER_BIT);
         // glDisable(GL_DEPTH_TEST);
         // glUseProgram(foregroundShaderProgramTriangle);
