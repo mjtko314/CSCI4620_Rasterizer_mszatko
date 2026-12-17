@@ -273,9 +273,9 @@ int main()
     float right = top * aspectRatio ;
 
     float modelToWorld[] = {
-        1, 0, 0, 10, //
-        0, 1, 0, 0, //
-        0, 0, 1, -20, //
+        1, 0, 0, 0, //
+        0, 1, 0, -.5, //
+        0, 0, 1, 4, //
         0, 0, 0, 1, //
     };
 
@@ -438,13 +438,13 @@ int main()
         // modelToWorld[8] = sin(angle);
         // modelToWorld[10] = cos(angle);
 
-        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld);
-        glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
-        glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
-        glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
+        // glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld);
+        // glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
+        // glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
+        // glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingspace);
 
-        glBindVertexArray(VAO_Triangle);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        // glBindVertexArray(VAO_Triangle);
+        // glDrawArrays(GL_TRIANGLES, 0, 6);
 
 
         
@@ -464,12 +464,12 @@ int main()
         // glDrawArrays(GL_TRIANGLES, 0, 24);
 
         //Draw Foreground
-        // glClear(GL_DEPTH_BUFFER_BIT);
-        // glDisable(GL_DEPTH_TEST);
-        // glUseProgram(foregroundShaderProgramTriangle);
-        // glBindVertexArray(VAO_Triangle_Screen);
-        // glDrawArrays(GL_TRIANGLES, 0 , 6);
-        // glEnable(GL_DEPTH_TEST);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
+        glUseProgram(foregroundShaderProgramTriangle);
+        glBindVertexArray(VAO_Triangle_Screen);
+        glDrawArrays(GL_TRIANGLES, 0 , 6);
+        glEnable(GL_DEPTH_TEST);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

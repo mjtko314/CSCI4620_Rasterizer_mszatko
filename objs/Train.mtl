@@ -1,0 +1,14 @@
+# Blender 5.2.1 LTS MTL File: 'Train.blend'
+# www.blender.org
+
+newmtl Poliigon_WoodVeneerOak_7760_2K
+Ka 1.000000 1.000000 1.000000
+Kd 0.677536 0.774085 0.800007
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Ns C:/Users/mjtko/Poliigon/Library/Poliigon_WoodVeneerOak_7760/2K/Poliigon_WoodVeneerOak_7760_Roughness.jpg
+map_refl C:/Users/mjtko/Poliigon/Library/Poliigon_WoodVeneerOak_7760/2K/Poliigon_WoodVeneerOak_7760_Metallic.jpg
+map_Bump -bm 1.000000 C:/Users/mjtko/Poliigon/Library/Poliigon_WoodVeneerOak_7760/2K/Poliigon_WoodVeneerOak_7760_Normal.png
